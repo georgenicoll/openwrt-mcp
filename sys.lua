@@ -444,12 +444,14 @@ function process.list()
 
 	for line in ps do
 		local pid, ppid, user, stat, vsz, mem, cpu, cmd = line:match(
-			"^ *(%d+) +(%d+) +(%S.-%S) +([RSDZTW][<NW ][<N ]) +(%d+m?) +(%d+%%) +(%d+%%) +(.+)"
+			--"^ *(%d+) +(%d+) +(%S.-%S) +([RSDZTW][<NW ]?[<N ]?) +(%d+m?) +(%d+%%) +(%d+%%) +(.+)$"
+			"^ *(%d+) +(%d+) +(%S+) +(%S+) +(%d+) +(%d+%%) +(%d+%%) +(.*)$"
 		)
 
 		local idx = tonumber(pid)
 		if idx and not cmd:match("top %-bn1") then
-			data[idx] = {
+			--data[idx] = {
+			table.insert(data, {
 				['PID']     = pid,
 				['PPID']    = ppid,
 				['USER']    = user,
@@ -458,7 +460,7 @@ function process.list()
 				['%MEM']    = mem,
 				['%CPU']    = cpu,
 				['COMMAND'] = cmd
-			}
+			})
 		end
 	end
 

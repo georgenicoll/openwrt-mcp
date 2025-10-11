@@ -1,0 +1,3 @@
+ipykernel
+ipywidgets
+openwrt-luci-rpc

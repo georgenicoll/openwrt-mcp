@@ -73,6 +73,15 @@ You can build and run the MCP server in a Docker container.
 
 The `sys.lua` file extends the capabilities of the LuCI JSON-RPC interface on the OpenWrt device. To use the custom tools (`system_status`, `network_status`, `set_led_state`), you must place this file on your OpenWrt router.
 
+NOTE1:  This requires that `luci-mod-rpc` is installed in OpenWrt
+
+NOTE2:  If you want to check that this is only extending the existing file with the new functions (and to check nothing nefarious is being added), do the following:
+
+```shell
+scp root@your_openwrt_ip:/usr/lib/lua/luci/sys.lua sys.lua.original
+diff sys.lua.original sys.lua
+```
+
 1.  **Copy the file to your OpenWrt device:**
 
     Use `scp` or any other file transfer method to copy `sys.lua` to your router.

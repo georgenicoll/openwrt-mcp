@@ -9,6 +9,7 @@ mcp = FastMCP("OpenWrt Controller")
 username=os.getenv("OPENWRT_USERNAME")
 password=os.getenv("OPENWRT_PASSWORD")
 openwrt_host=os.getenv("OPENWRT_HOST")
+print(f'Username: {username}, Password: {"********" if password else "<Not Set>"}, Host: {openwrt_host}')
 
 rpc_base_url = f"{openwrt_host}/cgi-bin/luci/rpc"
 
@@ -140,6 +141,39 @@ def network_status() -> str:
         return f"Status request failed: {e}"
 
 @mcp.tool()
+def net_devices() -> str:
+    """
+    Get net device information
+    Automatically logs in to get token before execution.
+    """
+    token = _login()
+    if not token:
+        return "Login failed, unable to get network status."
+
+    sys_url = f"{rpc_base_url}/sys"
+    payload = {
+        "id": 1,
+        "method": "net.devices",
+        "params": []
+    }
+    cookies = {"sysauth": token}
+
+    try:
+        resp = requests.post(sys_url, json=payload, cookies=cookies)
+        resp.raise_for_status()
+        data = resp.json()
+
+        if "result" in data and data.get("error") is None:
+            res = data["result"]
+            print(res)
+        else:
+            res = f"Failed to get net devices: {data.get('error')}"
+        return str(res)
+    except requests.exceptions.RequestException as e:
+        print(f"Network device request failed: {e}")
+        return f"Device request failed: {e}"
+
+@mcp.tool()
 def read_log() -> str:
     """
     Read OpenWRT system log (logread).
@@ -216,10 +250,43 @@ def set_led_state(state: str) -> str:
         print(f"LED control request failed: {e}")
         return f"LED control request failed: {e}"
 
+@mcp.tool()
+def get_running_processes() -> str:
+    """
+    Fetch a list of processes running on OpenWrt.
+    Automatically logs in to get token before execution.
+    """
+    token = _login()
+    if not token:
+        return "Login failed, unable to get processes."
+
+    sys_url = f"{rpc_base_url}/sys"
+    payload = {
+        "id": 1,
+        "method": "process.list",
+        "params": []
+    }
+    cookies = {"sysauth": token}
+
+    try:
+        resp = requests.post(sys_url, json=payload, cookies=cookies)
+        resp.raise_for_status()
+        data = resp.json()
+
+        if "result" in data and data.get("error") is None:
+            res = data["result"]
+        else:
+            res = f"Failed to get processes: {data.get('error')}"
+        return str(res)
+    except requests.exceptions.RequestException as e:
+        print(f"Process list request failed: {e}")
+        return f"Process list request failed: {e}"
+
 @mcp.resource("file://openwrt-py")
 def get_openwrt_py() -> str:
     """Return the content of openwrt.py file."""
-    file_path = "/app/openwrt.py"
+    #file_path = "/app/openwrt.py"
+    file_path = "openwrt.py"
     try:
         with open(file_path, "r", encoding="utf-8") as f:
             return f.read()
