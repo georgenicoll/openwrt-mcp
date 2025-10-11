@@ -1,14 +1,15 @@
 
 from fastmcp import FastMCP
+import os
 import requests
-import sys
 
 # Create an MCP server
 mcp = FastMCP("OpenWrt Controller")
 
-username="root"
-password="1234asdf"
-openwrt_host="http://192.168.7.153"
+username=os.getenv("OPENWRT_USERNAME")
+password=os.getenv("OPENWRT_PASSWORD")
+openwrt_host=os.getenv("OPENWRT_HOST")
+
 rpc_base_url = f"{openwrt_host}/cgi-bin/luci/rpc"
 
 def _login() -> str | None:
@@ -242,8 +243,8 @@ def summary_log() -> str:
     return f"After using the tool to read OpenWRT logs, summarize the key points of the logs according to the following format:{summary}\n"
 
 
-#mcp.run(transport='stdio')
+mcp.run(transport='stdio')
 #mcp.run(transport="sse",
-mcp.run(transport="streamable-http",
-            host="127.0.0.1",
-            port=8444)
+#mcp.run(transport="streamable-http",
+#            host="127.0.0.1",
+#            port=8444)
